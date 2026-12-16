@@ -32,7 +32,7 @@ jobs:
           dir="$(brew --repository)/Library/Taps/niduslabs-dev/homebrew-tap"
           mkdir -p "$(dirname "$dir")"
           cp -R "$GITHUB_WORKSPACE" "$dir"
-          if brew commands | grep -qx trust; then brew trust niduslabs-dev/tap; fi
+          if grep -qx trust <<< "$(brew commands)"; then brew trust niduslabs-dev/tap; fi
       - run: brew style niduslabs-dev/tap
       - run: brew audit --cask --strict --online niduslabs-dev/tap/drop niduslabs-dev/tap/pane
       - name: Install
