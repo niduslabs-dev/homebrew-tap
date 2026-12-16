@@ -1,0 +1,53 @@
+name: Test
+on:
+  push:
+    branches: [main]
+    paths: ["Casks/**", "Formula/**", ".github/workflows/test.yml"]
+  pull_request:
+    paths: ["Casks/**", "Formula/**", ".github/workflows/test.yml"]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  casks:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Tap this checkout
+        run: |
+          brew update
+          dir="$(brew --repository)/Library/Taps/niduslabs-dev/homebrew-tap"
+          mkdir -p "$(dirname "$dir")"
+          cp -R "$GITHUB_WORKSPACE" "$dir"
+          if brew commands | grep -qx trust; then brew trust niduslabs-dev/tap; fi
+      - run: brew style niduslabs-dev/tap
+      - run: brew audit --cask --strict --online niduslabs-dev/tap/drop niduslabs-dev/tap/pane
+      - name: Install
+        run: |
+          for cask in drop pane; do
+            brew install --cask "niduslabs-dev/tap/$cask"
+          done
+      - name: Check the installed apps
+        run: |
+          for app in Drop Pane; do
+            codesign --verify --deep --strict "/Applications/$app.app"
+            spctl --assess --type execute -v "/Applications/$app.app"
+          done
+      - name: Uninstall
+        run: |
+          brew uninstall --cask drop pane
+          test ! -e /Applications/Drop.app
+          test ! -e /Applications/Pane.app
