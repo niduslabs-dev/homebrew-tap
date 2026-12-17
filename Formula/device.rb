@@ -1,6 +1,6 @@
 class Device < Formula
   desc "Lets coding agents drive the iOS Simulator and Android emulators"
-  homepage "https://github.com/niduslabs-dev/device"
+  homepage "https://niduslabs.dev/device"
   license "GPL-3.0-only"
 
   livecheck do
