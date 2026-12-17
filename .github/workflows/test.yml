@@ -51,3 +51,44 @@ jobs:
           brew uninstall --cask drop pane
           test ! -e /Applications/Drop.app
           test ! -e /Applications/Pane.app
+
+  formula:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Put brew on the PATH
+        if: runner.os == 'Linux'
+        run: |
+          echo /home/linuxbrew/.linuxbrew/bin >> "$GITHUB_PATH"
+          echo /home/linuxbrew/.linuxbrew/sbin >> "$GITHUB_PATH"
+      - name: Tap this checkout
+        run: |
+          brew update
+          dir="$(brew --repository)/Library/Taps/niduslabs-dev/homebrew-tap"
+          mkdir -p "$(dirname "$dir")"
+          cp -R "$GITHUB_WORKSPACE" "$dir"
+          if grep -qx trust <<< "$(brew commands)"; then brew trust niduslabs-dev/tap; fi
+      - run: brew style niduslabs-dev/tap/device
+      - run: brew audit --formula --strict --online niduslabs-dev/tap/device
+      - run: brew install niduslabs-dev/tap/device
+      - run: brew test niduslabs-dev/tap/device
+      - name: Check the installed binary
+        run: |
+          version=$(sed -n 's|.*/releases/download/v\([0-9.]*\)/.*|\1|p' Formula/device.rb | head -1)
+          [ "$(device --version)" = "device $version" ]
+          out=$(device update 2>&1 || true)
+          echo "$out"
+          grep -q 'brew upgrade device' <<< "$out"
+      - name: Uninstall
+        run: brew uninstall device

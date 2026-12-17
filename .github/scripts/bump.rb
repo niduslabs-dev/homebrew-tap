@@ -1,9 +1,11 @@
 # Moves every cask and formula to its repo's latest GitHub release.
 #
-# A file is picked up from Casks/ or Formula/ with no config. It needs one `version "x"` line,
-# and each `url` must be a GitHub release asset under a `v#{version}` tag, followed by its own
-# `sha256` (a formula can have several pairs, one per os and arch). A cask's `sha256` may come
-# before its single `url`.
+# A file is picked up from Casks/ or Formula/ with no config. Each `url` must be a GitHub release
+# asset under a `v<version>` tag, followed by its own `sha256` (a formula can have several pairs,
+# one per os and arch). A cask's `sha256` may come before its single `url`.
+#
+# The version is either a `version "x"` line with `#{version}` in the urls, or, for a formula
+# (where Homebrew calls that line redundant), written out in the urls.
 #
 # Writes nothing unless every asset of the new release downloads.
 require "digest"
@@ -22,7 +24,12 @@ end
 
 Dir.glob("{Casks,Formula}/**/*.rb").sort.each do |path|
   text = File.read(path)
-  current = text[/^\s*version "([^"]+)"/, 1] or abort "#{path}: no version"
+  current = text[/^\s*version "([^"]+)"/, 1]
+  literal = current.nil?
+  if literal
+    current = text[%r{/releases/download/v(\d+(?:\.\d+)*)/}, 1] or abort "#{path}: no version"
+    text = text.gsub(/^\s*url .*$/) { |line| line.gsub(current, '#{version}') }
+  end
   urls = text.scan(URL)
   abort "#{path}: no release url" if urls.empty?
   abort "#{path}: urls from more than one repo" if urls.map(&:last).uniq.size != 1
@@ -42,6 +49,7 @@ Dir.glob("{Casks,Formula}/**/*.rb").sort.each do |path|
   end
   updated = text.sub(/^(\s*version )"[^"]+"/) { "#{$1}\"#{latest}\"" }
   updated = updated.gsub(SHA) { "sha256 \"#{shas.shift}\"" }
+  updated = updated.gsub(/^\s*url .*$/) { |line| line.gsub('#{version}', latest) } if literal
   File.write(path, updated)
   puts "#{path}: #{current} -> #{latest}"
 end
