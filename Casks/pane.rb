@@ -1,6 +1,6 @@
 cask "pane" do
-  version "1.3.0"
-  sha256 "93a8f744c00ae5d33930800406e34ad394c93603ea01926f972707215409ae65"
+  version "1.4.0"
+  sha256 "90b360071b36ea44f06c3250e04595716dec14211dbdd5da782d393b8e7a1bed"
 
   url "https://github.com/niduslabs-dev/pane/releases/download/v#{version}/Pane-#{version}.dmg",
       verified: "github.com/niduslabs-dev/pane/"
