@@ -35,6 +35,9 @@ jobs:
           if grep -qx trust <<< "$(brew commands)"; then brew trust niduslabs-dev/tap; fi
       - run: brew style niduslabs-dev/tap
       - run: brew audit --cask --strict --online niduslabs-dev/tap/drop niduslabs-dev/tap/pane
+        env:
+          # Signed-in API calls: unsigned ones share a 60 an hour limit per runner IP.
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
       - name: Install
         run: |
           for cask in drop pane; do
@@ -81,6 +84,9 @@ jobs:
           if grep -qx trust <<< "$(brew commands)"; then brew trust niduslabs-dev/tap; fi
       - run: brew style niduslabs-dev/tap/device
       - run: brew audit --formula --strict --online niduslabs-dev/tap/device
+        env:
+          # Signed-in API calls: unsigned ones share a 60 an hour limit per runner IP.
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
       - run: brew install niduslabs-dev/tap/device
       - run: brew test niduslabs-dev/tap/device
       - name: Check the installed binary
