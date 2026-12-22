@@ -10,23 +10,23 @@ class Device < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/niduslabs-dev/device/releases/download/v0.8.0/device_0.8.0_darwin_arm64.tar.gz"
-      sha256 "59325ccc639723f42f32ed030cc9d3e9e45f03c44bb126f166b6e0ef3a127b9a"
+      url "https://github.com/niduslabs-dev/device/releases/download/v0.9.1/device_0.9.1_darwin_arm64.tar.gz"
+      sha256 "c5ed14a8b6678be92ae2053c667dfc4322795d31fae5af759c56bc9d85fee59c"
     end
     on_intel do
-      url "https://github.com/niduslabs-dev/device/releases/download/v0.8.0/device_0.8.0_darwin_amd64.tar.gz"
-      sha256 "3733319915567ad7d029c686d2093529b6a8be53aa3a875247ce4f046d308581"
+      url "https://github.com/niduslabs-dev/device/releases/download/v0.9.1/device_0.9.1_darwin_amd64.tar.gz"
+      sha256 "0df4d3388a62bc7bacfe94ec671a94ac93dade22a73032d969ea9a9d50a52403"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/niduslabs-dev/device/releases/download/v0.8.0/device_0.8.0_linux_arm64.tar.gz"
-      sha256 "77fdcc27b05c301638f864ff96520017f490c223d3b8247c615bc4124a29430d"
+      url "https://github.com/niduslabs-dev/device/releases/download/v0.9.1/device_0.9.1_linux_arm64.tar.gz"
+      sha256 "97bdd9574f781ec920d653ab3c7b8223f69d6f474ffa0a384cceb0f335443003"
     end
     on_intel do
-      url "https://github.com/niduslabs-dev/device/releases/download/v0.8.0/device_0.8.0_linux_amd64.tar.gz"
-      sha256 "18293fc86998572bef4cafed4ce5e45516251d2664ff628c55447d82aeeeeea6"
+      url "https://github.com/niduslabs-dev/device/releases/download/v0.9.1/device_0.9.1_linux_amd64.tar.gz"
+      sha256 "db577289878d5a2e619b8a01cf496dd80f26caa846506ab0a6dc047b6ea68c3f"
     end
   end
 
